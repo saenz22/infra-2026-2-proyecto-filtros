@@ -10,7 +10,6 @@ despachador que reparte el lote entre varios trabajadores.
 | Sebastián Saenz Mejía | 2459528 | saenz.sebastian@correounivalle.edu.co |
 | Samuel Romero Martínez | 2459464 | samuel.romero@correounivalle.edu.co |
 | José Manuel Castaño Rojas | 2459522 | jose.castano.rojas@correounivalle.edu.co |
-| Miguel Ángel Uribe Pérez | 2459430 | miguel.uribe@correounivalle.edu.co |
 
 El informe está en [`docs/`](docs/).
 
