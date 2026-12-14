@@ -8,6 +8,7 @@ conservaron los resultados del motor y el contrato del trabajador,
 respectivamente. SonarQube confirmó ambas correcciones. Al importar la
 cobertura de las pruebas, el Quality Gate aprobó con 93,0 % de
 cobertura del código nuevo. [Resultados y capturas](03-despliegue.md#análisis-estático-con-sonarqube)
+
 ## Lectura de las cifras del servicio
 
 | Entorno | Trabajadores o réplicas | Imágenes por segundo |
@@ -17,11 +18,18 @@ cobertura del código nuevo. [Resultados y capturas](03-despliegue.md#análisis-
 | Nube | 1 | 6,10 |
 | Nube | 3 | 12,88 |
 
-**Local.** Cuadruplicar los trabajadores subió el throughput solo un 3 %. El reparto no crea capacidad nueva: los trabajadores comparten los mismos núcleos de una sola máquina, y el cómputo de los filtros ya los ocupa con un trabajador.
+**Local.** Pasar de uno a cuatro trabajadores aumentó el throughput
+un **3,32 %**. Las réplicas compartían los núcleos de una sola máquina.
+Con una corrida por configuración, falta medir la utilización de CPU
+para atribuir la ganancia observada a ese recurso.
 
-**Nube.** Con tres réplicas el throughput se multiplicó por 2,11 respecto a una réplica, con una eficiencia de 0,70 frente al ideal de 3. Aquí sí hubo capacidad nueva, porque cada réplica tiene su propia cuota de CPU (límite de 1) dentro de un clúster con 4 vCPU.
-
-**Hilos o réplicas.** Cuando el cómputo ya ocupa la máquina, como en local, añadir trabajadores no ayuda y lo útil es dar más hilos o más núcleos al trabajador existente. Cuando cada réplica tiene una cuota de CPU propia, como en GKE, añadir réplicas escala casi linealmente (2,11 de 3). En la nube no se midió variar `OMP_NUM_THREADS`, así que esta segunda mitad de la comparación no tiene cifras de GKE que la respalden; con un límite de 1 CPU, además, dos hilos no pueden usar más que ese único CPU.
+**Nube.** Pasar de una a tres réplicas redujo el tiempo del lote en
+**52,65 %** y multiplicó el throughput por **2,11**. Eso equivale al
+**70,4 %** de la aceleración ideal de tres réplicas. La prueba mantuvo
+dos hilos OpenMP por petición, ocho solicitudes concurrentes en el
+despachador y un límite de 1 CPU por réplica. Para decidir entre
+aumentar los hilos o añadir réplicas, haría falta variar cada parámetro
+por separado en GKE. [Medición y configuración](03-despliegue.md#throughput-de-los-cuatro-escenarios).
 
 **Lo que explica que 2,11 no llegue a 3.** Son hipótesis, no resultados medidos: dos de las tres réplicas compartieron nodo, el despachador y la red del Service ponen un tope al reparto, y hay procesos del sistema de GKE que consumen parte de los nodos. El clúster ya estaba apagado cuando se planteó esta pregunta, así que no pudo comprobarse.
 
@@ -35,7 +43,7 @@ cobertura del código nuevo. [Resultados y capturas](03-despliegue.md#análisis-
 
 ## Límites encontrados
 
-- **Una sola medición por configuración en la nube.** El motor se midió con cinco repeticiones, descartando la primera y reportando la mediana; los cuatro escenarios del servicio, en cambio, tienen una corrida cada uno en la nube, sin repeticiones ni dispersión. Las cifras de nube son una muestra, no una mediana.
+- **Una sola medición por configuración en la nube.** El motor se midió con cinco repeticiones, descartando la primera y reportando la mediana; los cuatro escenarios del servicio (dos en Compose y dos en GKE) tienen una corrida cada uno. Por eso el informe presenta valores observados y deja pendiente estimar su dispersión.
 - **Medición a mano sobre un despliegue automático.** Actions aplicó los manifiestos, pero activar el Job, escalar a una réplica y recrear el Job con `TRABAJADORES=1` se hicieron con `kubectl`. El YAML versionado declara tres réplicas; la prueba con una réplica no está declarada en el repositorio.
 - **Gasto no verificado en el tablero.** Al apagar, el tablero de facturación no había reflejado el consumo.
 - **Memoria sin medir.** Los requests y limits de memoria son un dimensionamiento con margen, no un valor medido en el clúster.

@@ -347,11 +347,25 @@ kubectl create -f job-con-un-trabajador.json               # copia del Job del c
 kubectl logs job/despachador -c despachador | tail -5      # nube,1,8,64,10.493654
 ```
 
-Cada configuración se midió una sola vez en la nube.
+Cada configuración se midió una sola vez en la nube. En ambas corridas,
+los logs del Job registraron 64 de 64 imágenes procesadas. El paso de
+una a tres réplicas redujo el tiempo observado en **5,525 s (52,65 %)**.
+Este intervalo corresponde al procesamiento del lote. La creación del
+clúster, el rollout y la generación de las entradas ocurrieron fuera de
+la medición.
 
 ### Gasto del crédito y apagado
 
-Duración aproximada con el clúster encendido: **unos 43 minutos** (de las 23:13 a las 23:57, hora de Colombia, del 13 de diciembre de 2026, según las operaciones CREATE_CLUSTER y DELETE_CLUSTER de GKE). El tablero de facturación mostró **USD 0,00** al apagar, porque la facturación de Google Cloud no se actualiza en tiempo real y el consumo aún no aparecía. Gasto reportado por el tablero cuando se actualizó: **aún no reflejado: el tablero mostraba USD 0,00 el 13 de diciembre de 2026**. El crédito inicial era de USD 50,00.
+La ventana entre el inicio de la creación y el fin del borrado fue de
+**43 min 19 s**, según las operaciones `CREATE_CLUSTER` y
+`DELETE_CLUSTER` del 13 de diciembre de 2026 (hora de Colombia).
+Entre el fin de la creación y el inicio del borrado transcurrieron
+**30 min 06 s**. Estos tiempos describen la operación del clúster.
+
+El crédito inicial era de **USD 50,00**. El tablero mostraba **USD 0,00**
+al cierre y el informe todavía no tenía registros del despliegue. El
+gasto definitivo queda pendiente de verificar en **Facturación →
+Informes**, filtrando por el proyecto y las fechas de la prueba.
 
 ![Facturación](capturas/nube-facturacion.png)
 ![Créditos](capturas/nube-creditos.png)
