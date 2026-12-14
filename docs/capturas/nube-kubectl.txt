@@ -1,0 +1,27 @@
+sebassm0803@cloudshell:~ (filtros-fase6-sm0803)$ kubectl rollout status deployment/trabajador
+kubectl get deploy,pods,svc,pvc,job -o wide
+deployment "trabajador" successfully rolled out
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                                                                 
+       SELECTOR
+deployment.apps/trabajador   3/3     3            3           4m11s   trabajador   us-central1-docker.pkg.dev/filtros-fase6-sm0803/filtros/trabajador:74fd14cc081f30cf1dde981cb82b28e49142
+1b99   app=trabajador
+
+NAME                             READY   STATUS    RESTARTS   AGE     IP           NODE                                           NOMINATED NODE   READINESS GATES
+pod/trabajador-5c644fc94-ksrds   1/1     Running   0          4m12s   10.72.1.6    gke-filtros-fase6-default-pool-f97d8dd1-65x1   <none>           <none>
+pod/trabajador-5c644fc94-kwqfc   1/1     Running   0          4m12s   10.72.0.14   gke-filtros-fase6-default-pool-f97d8dd1-d7z5   <none>           <none>
+pod/trabajador-5c644fc94-rhvz8   1/1     Running   0          4m12s   10.72.1.5    gke-filtros-fase6-default-pool-f97d8dd1-65x1   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/kubernetes   ClusterIP   34.118.224.1     <none>        443/TCP    9m25s   <none>
+service/trabajador   ClusterIP   34.118.236.235   <none>        8000/TCP   4m12s   app=trabajador
+
+NAME                          STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/datos   Pending                                      standard-rwo   <unset>                 4m12s   Filesystem
+
+NAME                    STATUS      COMPLETIONS   DURATION   AGE     CONTAINERS    IMAGES                                                                                                 
+        SELECTOR
+job.batch/despachador   Suspended   0/1                      4m12s   despachador   us-central1-docker.pkg.dev/filtros-fase6-sm0803/filtros/despachador:74fd14cc081f30cf1dde981cb82b28e4914
+21b99   batch.kubernetes.io/controller-uid=ef6b6138-698e-46e1-94a4-1f368371f375
+sebassm0803@cloudshell:~ (filtros-fase6-sm0803)$ kubectl patch job despachador -p '{"spec":{"suspend":false}}'
+kubectl logs -f job/despachador --all-containers --prefix
+job.batch/despachador patched
