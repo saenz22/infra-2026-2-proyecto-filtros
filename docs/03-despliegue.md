@@ -130,3 +130,54 @@ procesos son factores que pueden limitar la ganancia al escalar.
 La diferencia observada corresponde a una corrida por escenario. Harían
 falta repeticiones y métricas de utilización para atribuirla a saturación
 de CPU o de otro recurso.
+
+## Análisis estático con SonarQube
+
+SonarQube Community Build 26.1 y sonar-cxx 2.3.1 se ejecutaron en
+Docker local. [sonar-project.properties](../sonar-project.properties)
+define el alcance del análisis. Se asignaron perfiles propios para CXX
+y Python.
+
+| Regla | Hallazgo inicial | Corrección verificada |
+| --- | --- | --- |
+| `cxx:FunctionCognitiveComplexity` | `motor/src/main.cpp:33`. Complejidad cognitiva de 19 en `aplicar`, por encima del límite de 15. | La validación y la ejecución comparten una tabla de filtros. El motor compiló sin advertencias y pasó las pruebas de igualdad byte a byte a 1 y 8 hilos. |
+| `python:S1142` | `trabajador/app.py:54`. Siete retornos en `procesar`, por encima del límite de tres. | Se extrajeron la validación de la solicitud y la construcción de la respuesta. `procesar` queda con tres retornos. Nueve comprobaciones HTTP verificaron el contrato del trabajador. |
+
+Los dos hallazgos figuran como **Fixed** y el listado muestra cero en
+**Open**. La primera corrida posterior quedó en **Failed** por cobertura:
+el panel registró 0 % frente al mínimo de 80 % para el código nuevo.
+
+La suite del motor se ejecutó con GCC instrumentado y se exportó a
+Cobertura XML con `gcovr`. Doce comprobaciones HTTP se ejecutaron bajo
+`coverage.py`. Se importaron ambos XML con estas opciones:
+
+```text
+-Dsonar.cxx.cobertura.reportPaths=motor-cobertura.xml
+-Dsonar.python.coverage.reportPaths=cobertura-trabajador.xml
+```
+
+El análisis final del 13 de diciembre de 2026 dejó el Quality Gate
+en **Passed**, con **93,0 % de cobertura del código nuevo**, cero
+incidencias nuevas y 0,0 % de duplicación en código nuevo.
+
+### Evidencia visual
+
+**Antes del cambio en C++.** [Abrir captura a tamaño completo](evidencias/sonarqube/antes-cxx.png)
+
+![Antes del cambio en C++](evidencias/sonarqube/antes-cxx.png)
+
+**Antes del cambio en Python.** [Abrir captura a tamaño completo](evidencias/sonarqube/antes-python.png)
+
+![Antes del cambio en Python](evidencias/sonarqube/antes-python.png)
+
+**Después de ambas correcciones.** [Abrir captura a tamaño completo](evidencias/sonarqube/despues.png)
+
+![Después de ambas correcciones](evidencias/sonarqube/despues.png)
+
+**Quality Gate antes de importar cobertura.** [Abrir captura a tamaño completo](evidencias/sonarqube/quality-gate-cobertura.png)
+
+![Quality Gate antes de importar cobertura](evidencias/sonarqube/quality-gate-cobertura.png)
+
+**Quality Gate final, Passed con 93,0 %.** [Abrir captura a tamaño completo](evidencias/sonarqube/quality-gate-passed.png)
+
+![Quality Gate final, Passed con 93,0 %](evidencias/sonarqube/quality-gate-passed.png)
